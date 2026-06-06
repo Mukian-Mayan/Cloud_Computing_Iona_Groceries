@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+========================================================================
+  IONA — Fresh Fruits & Groceries  (single-file React app)
+========================================================================
+  HOW TO ADD / CHANGE IMAGES
+  --------------------------
+  * All pictures live in the  contents/  folder next to this file.
+  * Each product in the PRODUCTS array has an  img  field, e.g.
+        img:"contents/tomato.png"
+    Change that path (or drop a new file into contents/ and point to it)
+    and the picture updates. Keep this HTML file and the contents/ folder
+    TOGETHER — the paths are relative.
+  * CART images use white-fill "contain" (whole grocery shown, white blends
+    in). For best results use cut-outs on a WHITE background.
+  * BIG images (landing hero, home grape card, feature carousel) are
+    centered "cover" to mimic the prototype panels.
+  * To ADD A NEW GROCERY: copy an object in PRODUCTS, give it a new id,
+    name, price, cat ("Fruits"/"Vegetables"/"Pantry"), tint, and img path.
+    (Spare images already in contents/: apple, berries, mixed-fruit,
+    pineapple-2, avocado-2, garlic-2, avocado-tree, blueberry-blue.)
+
+  SCREENS:  1 LANDING · 2 HOME · 3 CART <<<YOU ARE ON CART>>> · 4 SETTINGS
+
+  STACK: HTML + CSS + React (CDN, no build step). Cart state is in memory;
+  wrap in localStorage on your deployment if you want it to persist.
+========================================================================
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IONA — Fresh Fruits & Groceries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+  :root{
+    --peri:#8b9ef6; --peri-soft:#aab6f8; --blue:#3b6cf0; --blue-deep:#2f5be0;
+    --navy:#16213e; --ink:#16213e; --paper:#ffffff; --bg:#ffffff; --soft:#f3f5fb;
+    --gold:#f4b40a; --muted:#6b7387; --line:#e7e9f2;
+    --red:#e11900; --sky:#7fb4d6; --green:#6ba539; --amber:#e8951e;
+    --shadow:rgba(22,33,62,.12);
+  }
+  html.dark{
+    --paper:#1c2238; --bg:#141a2c; --soft:#222a44; --ink:#eef1fb; --navy:#eef1fb;
+    --muted:#9aa3bd; --line:#2d365a; --shadow:rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Poppins",sans-serif;background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+  .serif{font-family:"Playfair Display",serif}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  .nav{background:var(--peri);position:sticky;top:0;z-index:30}
+  .nav .row{display:flex;align-items:center;justify-content:space-between;height:78px}
+  .brand{font-family:"Playfair Display",serif;font-size:30px;font-weight:700;color:#fff;letter-spacing:.06em}
+  .links{display:flex;align-items:center;gap:34px;color:#fff;font-weight:600}
+  .links a{position:relative;opacity:.92;transition:opacity .2s;cursor:pointer}
+  .links a.active,.links a:hover{opacity:1}
+  .links a.active::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:3px;background:#fff;border-radius:3px}
+  .cartlink{position:relative}
+  .badge{position:absolute;top:-10px;right:-16px;background:var(--gold);color:var(--navy);
+    font-size:11px;font-weight:800;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+  .hamb{display:none}
+  @media(max-width:720px){.links a:not(.cartlink){display:none}.hamb{display:block;color:#fff;font-size:22px;cursor:pointer}}
+
+  .btn{background:var(--blue);color:#fff;font-weight:600;padding:13px 24px;border-radius:14px;
+    transition:transform .2s,box-shadow .2s,background .2s;font-size:15px}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(59,108,240,.32);background:var(--blue-deep)}
+  .btn.pill{border-radius:999px}
+  .btn.ghost{background:transparent;border:2px solid currentColor;color:var(--navy)}
+  .btn.ghost:hover{background:var(--navy);color:#fff;box-shadow:none}
+  .arrow{width:54px;height:54px;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center;
+    font-size:22px;transition:transform .2s}.arrow:hover{transform:translate(2px,-2px)}
+  .getstarted{display:inline-flex;align-items:center;gap:10px;background:var(--blue);color:#fff;font-weight:700;
+    padding:10px 12px 10px 20px;border-radius:14px;font-size:15px;transition:transform .2s,box-shadow .2s}
+  .getstarted:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(59,108,240,.32)}
+  .getstarted span{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:17px}
+
+  .slot{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--peri-soft),var(--peri));display:grid;place-items:center}
+  .slot[data-tint=red]{background:linear-gradient(135deg,#ff6a55,var(--red))}
+  .slot[data-tint=sky]{background:linear-gradient(135deg,#bfe0f1,var(--sky))}
+  .slot[data-tint=green]{background:linear-gradient(135deg,#a7d178,var(--green))}
+  .slot[data-tint=amber]{background:linear-gradient(135deg,#ffc46b,var(--amber))}
+  .slot .ph{color:rgba(255,255,255,.85);font-size:12px;font-weight:600;letter-spacing:.08em;text-align:center;padding:8px}
+  .slot img{width:100%;height:100%;display:block;box-sizing:border-box}
+
+  /* LANDING */
+  .landing-hero{display:grid;grid-template-columns:1.25fr .85fr;gap:26px;padding:36px 0 60px}
+  .lh-img{border-radius:22px;min-height:520px;position:relative;overflow:hidden}
+  .lh-title{position:absolute;left:26px;bottom:22px;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.35);z-index:2}
+  .lh-title .small{font-size:30px;font-weight:300;display:block;line-height:1}
+  .lh-title .big{font-weight:700;font-size:clamp(40px,6vw,72px);line-height:.95}
+  .lh-side{display:flex;flex-direction:column;gap:22px}
+  .promo{background:var(--peri);border-radius:22px;padding:26px;color:#fff;display:flex;flex-direction:column;gap:18px;flex:1}
+  .promo .shopnow{align-self:flex-start;background:#fff;color:var(--navy);font-weight:700;padding:11px 20px;border-radius:999px}
+  .promo p{font-weight:600;line-height:1.5;font-size:15px}
+  .promo .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .promo .foot b{font-size:18px}
+  .promo2{border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative;min-height:240px}
+  .promo2 .cap{position:absolute;left:18px;bottom:18px;right:18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .promo2 .cap b{color:#fff;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+  @media(max-width:820px){.landing-hero{grid-template-columns:1fr}.lh-img{min-height:360px}}
+
+  /* HOME hero */
+  .home-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:54px 0 30px}
+  .home-hero h1{font-weight:800;font-size:clamp(44px,7vw,86px);line-height:.95;color:var(--navy);letter-spacing:-.02em}
+  .home-hero p.sub{color:var(--muted);font-size:18px;margin:22px 0 28px;max-width:24em}
+  .grapecard{border-radius:24px;min-height:460px;position:relative;overflow:hidden}
+  .grapecard .gc-top{position:absolute;top:18px;left:18px;background:#fff;color:var(--navy);font-weight:700;padding:10px 18px;border-radius:999px;font-size:14px;z-index:2}
+  .grapecard .gc-copy{position:absolute;top:74px;left:18px;right:18px;color:#fff;font-weight:600;font-size:14px;line-height:1.5;text-shadow:0 1px 12px rgba(0,0,0,.4);z-index:2}
+  .grapecard .gc-foot{position:absolute;left:18px;bottom:18px;right:18px;display:flex;align-items:center;justify-content:space-between;color:#fff;font-weight:700;font-size:18px;text-shadow:0 1px 12px rgba(0,0,0,.4);z-index:2}
+  @media(max-width:820px){.home-hero{grid-template-columns:1fr}.grapecard{min-height:340px}}
+
+  .rail{display:flex;gap:18px;flex-wrap:wrap;padding:14px 0 50px}
+  .dot{width:74px;height:74px;border-radius:50%;border:3px solid var(--blue);overflow:hidden;cursor:pointer;transition:transform .2s}
+  .dot:hover{transform:scale(1.08)}
+
+  .feature{border-radius:26px;overflow:hidden;margin:10px 0 30px;transition:background .4s}
+  .feature .fgrid{display:grid;grid-template-columns:.85fr 1.15fr;gap:24px;padding:30px;align-items:center}
+  .fimg{border-radius:18px;min-height:430px;background:#fff}
+  .fbody{color:#fff}
+  .fbody h2{font-weight:800;font-size:clamp(34px,4.5vw,54px);line-height:1;margin-bottom:14px}
+  .fbody .desc{font-weight:600;font-size:18px;line-height:1.5;max-width:20em;margin-bottom:24px}
+  .nutri{font-size:14px;margin-bottom:24px}
+  .nutri b{display:block;margin-bottom:8px;letter-spacing:.04em}
+  .nutri .r{display:flex;gap:18px;opacity:.95}
+  .nutri .r span:first-child{width:54px;font-weight:700}
+  .forder{display:flex;align-items:center;gap:14px;font-weight:700;font-size:18px}
+  .forder .arrow{background:#fff;color:var(--navy)}
+  .fnav{display:flex;gap:10px;justify-content:flex-end;padding:0 30px 24px}
+  .fnav button{width:46px;height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.6);color:#fff;font-size:18px;transition:background .2s}
+  .fnav button:hover{background:rgba(255,255,255,.18)}
+  @media(max-width:820px){.feature .fgrid{grid-template-columns:1fr}.fimg{min-height:280px}}
+
+  .typeblock{padding:40px 0 30px}
+  .typeblock .big{font-weight:800;font-size:clamp(40px,6vw,72px);color:var(--ink);line-height:.95}
+  .typeblock .copy{max-width:30em;color:var(--muted);font-weight:500;margin:16px 0;line-height:1.6}
+  .typeblock .cta{display:flex;align-items:center;gap:14px;font-weight:700;margin-top:10px}
+
+  /* CART */
+  .shop{display:grid;grid-template-columns:1.55fr .95fr;gap:30px;padding:36px 0 60px;align-items:start}
+  .shop h1{font-weight:800;font-size:clamp(38px,6vw,64px);color:var(--navy);line-height:1;margin-bottom:8px}
+  .shop .lead{color:var(--muted);margin-bottom:22px}
+  .search{display:flex;align-items:center;gap:12px;background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:14px 22px;margin-bottom:18px}
+  .search input{border:none;background:none;outline:none;font-family:inherit;font-size:16px;color:var(--ink);width:100%}
+  .cats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .cat{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 18px;font-weight:600;font-size:14px;color:var(--muted);transition:.2s}
+  .cat.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .cat:hover{border-color:var(--blue)}
+  .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media(max-width:1024px){.pgrid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:680px){.pgrid{grid-template-columns:repeat(2,1fr)}.shop{grid-template-columns:1fr}}
+  .pcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .25s,box-shadow .25s;position:relative}
+  .pcard:hover{transform:translateY(-5px);box-shadow:0 20px 40px -22px var(--shadow)}
+  .pcard .pimg{height:150px;background:#fff}        /* white fill so cut-outs blend */
+  .pcard .heart{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:15px;color:#c7ccd9;z-index:3}
+  .pcard .heart.on{color:var(--red)}
+  .pcard .pinfo{background:var(--navy);color:#fff;padding:12px 14px}
+  .pcard .pinfo .nm{font-weight:600;font-size:15px}
+  .pcard .pinfo .rowp{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:6px}
+  .pcard .pinfo .pr{color:var(--gold);font-weight:700;font-size:14px}
+  .step{display:flex;align-items:center;gap:7px}
+  .step button{width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:800;display:grid;place-items:center;font-size:15px;line-height:1;transition:transform .15s}
+  .step button:hover{transform:scale(1.12)}
+  .step .q{min-width:18px;text-align:center;font-weight:700;font-size:14px}
+
+  .mycart{background:var(--peri);border-radius:22px;padding:22px;position:sticky;top:96px}
+  .mycart h2{color:#fff;font-weight:700;font-size:28px;margin-bottom:16px}
+  .citem{background:var(--peri-soft);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .citem .cn{font-weight:600;color:var(--navy);font-size:15px}
+  .citem .cp{font-size:12px;color:var(--navy);opacity:.8}
+  .empty{color:#fff;opacity:.95;text-align:center;padding:24px 0;font-weight:500}
+  .totals{color:#fff;margin-top:16px;font-size:14px}
+  .totals .tr{display:flex;justify-content:space-between;margin-bottom:6px;opacity:.92}
+  .totals .grand{font-size:24px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+  .purchase{width:100%;background:var(--navy);color:#fff;font-weight:800;font-size:20px;padding:16px;border-radius:14px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:12px;transition:transform .2s}
+  .purchase:hover{transform:translateY(-2px)}
+  .purchase:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  /* SETTINGS */
+  .settings{max-width:680px;margin:0 auto;padding:40px 0 60px}
+  .settings h1{font-weight:800;font-size:42px;color:var(--navy);margin-bottom:6px}
+  .settings .lead{color:var(--muted);margin-bottom:28px}
+  .scard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px}
+  .scard h3{font-weight:700;font-size:18px;margin-bottom:16px;color:var(--navy)}
+  .frow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}
+  .frow:last-child{border-bottom:none}
+  .frow label{font-weight:500;color:var(--ink)}
+  .frow .hint{font-size:13px;color:var(--muted)}
+  .fin{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:15px;margin-top:6px}
+  .fin:focus{outline:none;border-color:var(--blue)}
+  .field2{margin-bottom:14px}
+  .field2 span{font-size:13px;font-weight:600;color:var(--muted)}
+  .tog{width:50px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:0 0 auto;cursor:pointer}
+  .tog.on{background:var(--blue)}
+  .tog i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+  .tog.on i{left:25px}
+  .seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{padding:8px 16px;font-weight:600;font-size:14px;color:var(--muted)}
+  .seg button.on{background:var(--blue);color:#fff}
+
+  footer{background:var(--navy);color:rgba(255,255,255,.8);margin-top:30px}
+  .fpanel{background:var(--paper);border-radius:0 0 30px 30px;padding:46px 0}
+  .fpanel .ftc{display:inline-flex;align-items:center;gap:12px;font-weight:700;color:var(--ink);margin-bottom:24px}
+  .fpanel .ftc .a{width:46px;height:46px;border-radius:12px;background:var(--peri);display:grid;place-items:center;color:var(--navy)}
+  .fpanel .fbig{font-weight:800;font-size:clamp(34px,5vw,58px);color:var(--ink);text-align:center;margin-bottom:18px}
+  .fpanel .fcopy{text-align:center;color:var(--muted);line-height:1.8}
+  .fbottom{text-align:center;padding:34px 0;line-height:1.9}
+
+  .snackwrap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:10px;align-items:center}
+  .snack{background:var(--navy);color:#fff;padding:13px 22px;border-radius:13px;font-weight:600;font-size:14px;box-shadow:0 16px 40px -12px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+  .snack .ic{width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:13px}
+  @keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .overlay{position:fixed;inset:0;background:rgba(10,15,30,.55);z-index:70;display:grid;place-items:center;padding:20px;animation:pop .25s}
+  .modal{background:var(--paper);border-radius:22px;padding:30px;max-width:460px;width:100%;color:var(--ink)}
+  .modal h2{font-weight:800;font-size:26px;color:var(--navy);margin-bottom:6px}
+  .modal .m-sub{color:var(--muted);margin-bottom:18px}
+  .modal .mline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .modal .mtot{display:flex;justify-content:space-between;font-weight:800;font-size:20px;margin:14px 0 20px;color:var(--navy)}
+  .check{width:72px;height:72px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:34px;margin:0 auto 16px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+/* IONA store — React. CART is the focus screen. */
+const { useState, useMemo, useEffect } = React;
+
+/* ---- 26 predefined groceries (append more below; spare images noted in header) ---- */
+const PRODUCTS = [
+  {id:1,  name:"Tomatoes",     price:3000,  cat:"Vegetables", tint:"red",   img:"contents/tomato.png"},
+  {id:2,  name:"Cabbage",      price:2000,  cat:"Vegetables", tint:"green", img:"contents/cabbage.png"},
+  {id:3,  name:"Onions",       price:1500,  cat:"Vegetables", tint:"red",   img:"contents/onions.png"},
+  {id:4,  name:"Garlic",       price:1000,  cat:"Pantry",     tint:"sky",   img:"contents/garlic.png"},
+  {id:5,  name:"Avocado",      price:700,   cat:"Fruits",     tint:"green", img:"contents/avocado.png"},
+  {id:6,  name:"Pineapple",    price:5200,  cat:"Fruits",     tint:"amber", img:"contents/pineapple.png"},
+  {id:7,  name:"Mushrooms",    price:11000, cat:"Vegetables", tint:"amber", img:"contents/mushroom.png"},
+  {id:8,  name:"Strawberries", price:6780,  cat:"Fruits",     tint:"red",   img:"contents/strawberries.png"},
+  {id:9,  name:"Watermelon",   price:6000,  cat:"Fruits",     tint:"red",   img:"contents/watermelon.png"},
+  {id:10, name:"Grapes",       price:8900,  cat:"Fruits",     tint:"sky",   img:"contents/grapes.png"},
+  {id:11, name:"Okra",         price:4450,  cat:"Vegetables", tint:"green", img:"contents/okra.png"},
+  {id:12, name:"Carrots",      price:2500,  cat:"Vegetables", tint:"amber", img:"contents/carrot.png"},
+  {id:13, name:"Cucumber",     price:1800,  cat:"Vegetables", tint:"green", img:"contents/cucumber.png"},
+  {id:14, name:"Broccoli",     price:4000,  cat:"Vegetables", tint:"green", img:"contents/broccoli.png"},
+  {id:15, name:"Bell Peppers", price:5000,  cat:"Vegetables", tint:"red",   img:"contents/bell-peppers.png"},
+  {id:16, name:"Cloves",       price:7700,  cat:"Pantry",     tint:"amber", img:"contents/cloves.png"},
+  {id:17, name:"Oranges",      price:3500,  cat:"Fruits",     tint:"amber", img:"contents/orange.png"},
+  {id:18, name:"Bananas",      price:4000,  cat:"Fruits",     tint:"amber", img:"contents/banana.png"},
+  {id:19, name:"Passion Fruit",price:4800,  cat:"Fruits",     tint:"amber", img:"contents/passion-fruit.png"},
+  {id:20, name:"Blueberries",  price:12000, cat:"Fruits",     tint:"sky",   img:"contents/blueberries.png"},
+  {id:21, name:"Sweet Potato", price:3200,  cat:"Vegetables", tint:"amber", img:"contents/sweet-potato.png"},
+  {id:22, name:"Pomegranate",  price:9000,  cat:"Fruits",     tint:"red",   img:"contents/pomegranate.png"},
+  {id:23, name:"Pear & Plum",  price:5500,  cat:"Fruits",     tint:"sky",   img:"contents/pear-plum.png"},
+  {id:24, name:"Eggs (tray)",  price:9000,  cat:"Pantry",     tint:"amber", img:"contents/eggs.png"},
+  {id:25, name:"Spring Onions",price:2200,  cat:"Vegetables", tint:"green", img:"contents/spring-onions.png"},
+  {id:26, name:"Mixed Greens", price:6000,  cat:"Vegetables", tint:"green", img:"contents/veg-mix.png"},
+];
+const CATS = ["All","Fruits","Vegetables","Pantry"];
+const FEATURES = [
+  {name:"StrawBerries", tint:"red",  img:"contents/strawberries.png", desc:"South African handpicked fruits with pantry essentials, curated with care and delivered at their peak.", nutri:[["80%","Water"],["8%","Carbs"],["5%","Sugars"],["0.3%","Fat"]]},
+  {name:"Chery berries",tint:"sky",  img:"contents/grapes.png",       desc:"Handpicked fruits and groceries, crisp greens and pantry essentials, delivered at their peak.", nutri:[["81%","Water"],["18%","Carbs"],["16%","Sugars"],["0.2%","Fat"]]},
+  {name:"Cabbages",     tint:"green",img:"contents/cabbage.png",      desc:"Ugandan handpicked vegetables straight from Masaka, curated with care and delivered at their peak.", nutri:[["92%","Water"],["6%","Carbs"],["3%","Sugars"],["0.1%","Fat"]]},
+];
+const DELIVERY_FEE = 3000;
+
+/* slot for BIG images (centered cover) and circular dots */
+function Slot({tint, label, style, img, fit, bg}){
+  const [err,setErr]=useState(false);
+  return (
+    <div className="slot" data-tint={tint||"peri"} style={{...style, ...(bg?{background:bg}:{})}}>
+      {img && !err
+        ? <img src={img} alt={label||""} style={{objectFit:fit||"cover",objectPosition:"center",
+              padding:(fit==="contain"?"12px":0)}} onError={()=>setErr(true)}/>
+        : <span className="ph">◇ {label||"your photo"}</span>}
+    </div>
+  );
+}
+
+function Snackbar({toasts}){
+  return (<div className="snackwrap">{toasts.map(t=>(
+    <div className="snack" key={t.id}><span className="ic">✓</span>{t.msg}</div>))}</div>);
+}
+
+function Nav({screen, go, count}){
+  return (<div className="nav"><div className="wrap row">
+    <div className="brand" style={{cursor:"pointer"}} onClick={()=>go("landing")}>IONA</div>
+    <nav className="links">
+      <a className={screen==="home"?"active":""} onClick={()=>go("home")}>Home</a>
+      <a className={"cartlink "+(screen==="cart"?"active":"")} onClick={()=>go("cart")}>Cart{count>0 && <span className="badge">{count}</span>}</a>
+      <a className={screen==="settings"?"active":""} onClick={()=>go("settings")}>Settings</a>
+      <span className="hamb" onClick={()=>go("cart")}>☰</span>
+    </nav>
+  </div></div>);
+}
+
+/* LANDING — arrows now say "Get started" */
+function Landing({go}){
+  return (<div className="wrap landing-hero">
+    <div className="lh-img">
+      <Slot tint="red" label="hero produce photo" img="contents/pomegranate-red.png" style={{position:"absolute",inset:0}}/>
+      <div className="lh-title"><span className="small">fresh</span><span className="big">Fruits &amp;<br/>Groceries</span></div>
+    </div>
+    <div className="lh-side">
+      <div className="promo">
+        <button className="shopnow" onClick={()=>go("home")}>Shop Now ⟶</button>
+        <p>Handpicked fruits and groceries, crisp greens, and pantry essentials, curated with care and delivered at their peak.</p>
+        <div className="foot"><b>Order your fruits now</b>
+          <button className="getstarted" onClick={()=>go("cart")}>Get started <span>↗</span></button></div>
+      </div>
+      <div className="promo2">
+        <Slot tint="green" label="vegetables photo" img="contents/veg-mix.png" style={{position:"absolute",inset:0}}/>
+        <div className="cap"><b>Order Your Grocery Now</b>
+          <button className="getstarted" onClick={()=>go("cart")}>Get started <span>↗</span></button></div>
+      </div>
+    </div>
+  </div>);
+}
+
+function Carousel({go}){
+  const [i,setI]=useState(0);
+  const f=FEATURES[i];
+  const prev=()=>setI((i-1+FEATURES.length)%FEATURES.length);
+  const next=()=>setI((i+1)%FEATURES.length);
+  const bg={red:"var(--red)",sky:"var(--sky)",green:"var(--green)",amber:"var(--amber)"}[f.tint];
+  return (<div className="feature" style={{background:bg}}>
+    <div className="fgrid">
+      <div className="fimg"><Slot tint={f.tint} label={f.name+" photo"} img={f.img} fit="cover" style={{height:"100%",borderRadius:18}}/></div>
+      <div className="fbody">
+        <h2>{f.name}</h2>
+        <div className="desc">{f.desc}</div>
+        <div className="nutri"><b>Hand picked from the Garden</b>
+          {f.nutri.map((n,k)=>(<div className="r" key={k}><span>{n[0]}</span><span>{n[1]}</span></div>))}</div>
+        <div className="forder"><span>Order your fruit now</span><button className="arrow" onClick={()=>go("cart")}>↗</button></div>
+      </div>
+    </div>
+    <div className="fnav"><button onClick={prev}>‹</button><button onClick={next}>›</button></div>
+  </div>);
+}
+
+function Home({go, products}){
+  return (<div>
+    <div className="wrap home-hero">
+      <div>
+        <h1>Groceries<br/>Without<br/>the Rush.</h1>
+        <p className="sub">Skip the lines. Skip the stress. Shop effortlessly from the comfort of your space, anytime you please.</p>
+        <div style={{display:"flex",gap:14,flexWrap:"wrap"}}>
+          <button className="btn pill" onClick={()=>go("cart")}>Shop Now</button>
+          <button className="btn ghost pill" onClick={()=>go("cart")}>Order your fruit now</button>
+        </div>
+      </div>
+      <div className="grapecard">
+        <Slot tint="sky" label="grapes hero photo" img="contents/grapes.png" fit="cover" style={{position:"absolute",inset:0}}/>
+        <span className="gc-top">Shop Now</span>
+        <div className="gc-copy">Handpicked fruits and groceries, crisp greens, and pantry essentials, curated with care and delivered at their peak.</div>
+        <div className="gc-foot"><span>Order your fruit now</span><button className="arrow" onClick={()=>go("cart")}>↗</button></div>
+      </div>
+    </div>
+    <div className="wrap">
+      <div className="rail">{products.map(p=>(
+        <div className="dot" key={p.id} title={p.name} onClick={()=>go("cart")}>
+          <Slot tint={p.tint} label="" img={p.img} fit="cover" style={{width:"100%",height:"100%"}}/>
+        </div>))}</div>
+      <Carousel go={go}/>
+      <div className="typeblock">
+        <div className="big">Chery berries</div>
+        <p className="copy">South African Sahara handpicked fruits with pantry essentials, curated with care and delivered at their peak.</p>
+        <div className="big" style={{fontSize:"clamp(28px,4vw,46px)"}}>Chery berries</div>
+        <div className="cta"><span>Get into it right away</span><button className="arrow" onClick={()=>go("cart")}>↗</button></div>
+      </div>
+    </div>
+  </div>);
+}
+
+/* product card — white-fill CONTAIN so the whole grocery shows */
+function ProductCard({p, qty, add, remove, fav, toggleFav, fmt}){
+  return (<div className="pcard">
+    <button className={"heart"+(fav?" on":"")} onClick={()=>toggleFav(p.id)} title="Save">♥</button>
+    <div className="pimg"><Slot tint={p.tint} label={p.name} img={p.img} fit="contain" bg="#fff" style={{height:"100%"}}/></div>
+    <div className="pinfo">
+      <div className="nm">{p.name}</div>
+      <div className="rowp"><span className="pr">{fmt(p.price)}</span>
+        <div className="step"><button onClick={()=>remove(p.id)}>−</button><span className="q">{qty||0}</span><button onClick={()=>add(p.id)}>+</button></div>
+      </div>
+    </div>
+  </div>);
+}
+
+/* CART SCREEN <<< focus >>> */
+function Cart({products, cart, add, remove, favs, toggleFav, fmt, checkout}){
+  const [q,setQ]=useState("");
+  const [cat,setCat]=useState("All");
+  const list=useMemo(()=>products.filter(p=>(cat==="All"||p.cat===cat) && p.name.toLowerCase().includes(q.toLowerCase())),[products,q,cat]);
+  const items=products.filter(p=>cart[p.id]>0);
+  const subtotal=items.reduce((s,p)=>s+p.price*cart[p.id],0);
+  const total=subtotal>0?subtotal+DELIVERY_FEE:0;
+  return (<div className="wrap shop">
+    <div>
+      <h1>A Click Away</h1>
+      <p className="lead">Skip the lines. Skip the stress. Shop effortlessly from the comfort of your space.</p>
+      <div className="search"><span>🔍</span><input placeholder="Search product…" value={q} onChange={e=>setQ(e.target.value)}/></div>
+      <div className="cats">{CATS.map(c=>(<button key={c} className={"cat"+(cat===c?" on":"")} onClick={()=>setCat(c)}>{c}</button>))}</div>
+      <div className="pgrid">
+        {list.length? list.map(p=>(<ProductCard key={p.id} p={p} qty={cart[p.id]} add={add} remove={remove} fav={favs.includes(p.id)} toggleFav={toggleFav} fmt={fmt}/>))
+          : <p style={{color:"var(--muted)"}}>No products match “{q}”.</p>}
+      </div>
+    </div>
+    <div className="mycart">
+      <h2>My cart</h2>
+      {items.length===0 && <div className="empty">Your cart is empty.<br/>Tap + on a product to add it.</div>}
+      {items.map(p=>(<div className="citem" key={p.id}>
+        <div><div className="cn">{p.name}</div><div className="cp">{fmt(p.price)} each</div></div>
+        <div className="step"><button onClick={()=>remove(p.id)}>−</button><span className="q">{cart[p.id]}</span><button onClick={()=>add(p.id)}>+</button></div>
+      </div>))}
+      {items.length>0 && (<div className="totals">
+        <div className="tr"><span>Subtotal</span><span>{fmt(subtotal)}</span></div>
+        <div className="tr"><span>Delivery</span><span>{fmt(DELIVERY_FEE)}</span></div>
+        <div className="grand"><span>Total</span><span>{fmt(total)}</span></div>
+      </div>)}
+      <button className="purchase" disabled={items.length===0} onClick={checkout}>Purchase <span>👛</span></button>
+    </div>
+  </div>);
+}
+
+function Settings({currency,setCurrency,dark,setDark,notify,setNotify,profile,setProfile,clearCart,toast}){
+  const save=()=>toast("Settings saved");
+  return (<div className="wrap settings">
+    <h1>Settings</h1>
+    <p className="lead">Manage your profile, delivery and how IONA looks.</p>
+    <div className="scard"><h3>Delivery details</h3>
+      <div className="field2"><span>Full name</span><input className="fin" value={profile.name} onChange={e=>setProfile({...profile,name:e.target.value})} placeholder="e.g. Ssebanakita micheal"/></div>
+      <div className="field2"><span>Phone</span><input className="fin" value={profile.phone} onChange={e=>setProfile({...profile,phone:e.target.value})} placeholder="+256 7xx xxx xxx"/></div>
+      <div className="field2"><span>Delivery area</span>
+        <select className="fin" value={profile.area} onChange={e=>setProfile({...profile,area:e.target.value})}>
+          <option>Central</option><option>Kawempe</option><option>Makindye</option><option>Nakawa</option><option>Rubaga</option></select></div>
+      <button className="btn" onClick={save}>Save details</button>
+    </div>
+    <div className="scard"><h3>Preferences</h3>
+      <div className="frow"><div><label>Currency</label><div className="hint">How prices are shown</div></div>
+        <div className="seg"><button className={currency==="UGx"?"on":""} onClick={()=>setCurrency("UGx")}>UGx</button>
+          <button className={currency==="USD"?"on":""} onClick={()=>setCurrency("USD")}>USD</button></div></div>
+      <div className="frow"><div><label>Dark mode</label><div className="hint">Easier on the eyes at night</div></div>
+        <div className={"tog"+(dark?" on":"")} onClick={()=>setDark(!dark)}><i></i></div></div>
+      <div className="frow"><div><label>Order notifications</label><div className="hint">Get a nudge on order updates</div></div>
+        <div className={"tog"+(notify?" on":"")} onClick={()=>setNotify(!notify)}><i></i></div></div>
+    </div>
+    <div className="scard"><h3>Cart</h3>
+      <div className="frow"><div><label>Empty cart</label><div className="hint">Remove everything you've added</div></div>
+        <button className="btn ghost" onClick={()=>{clearCart();toast("Cart cleared");}}>Clear cart</button></div>
+    </div>
+  </div>);
+}
+
+function Footer(){
+  return (<footer>
+    <div className="fpanel"><div className="wrap">
+      <div className="ftc">terms and conditions <span className="a">↗</span></div>
+      <div className="fbig">Groceries at ease</div>
+      <div className="fcopy">Handpicked fruits and groceries, curated with care and delivered at their peak.<br/>
+        Designed with purpose, built for progress.<br/>Bringing ideas to life, one step at a time.<br/>Your vision, our commitment.</div>
+    </div></div>
+    <div className="wrap fbottom">Turning possibilities into results.<br/>Simple. Modern. Effective.<br/>Thank you for visiting our website.<br/>© 2026 All Rights Reserved.</div>
+  </footer>);
+}
+
+function Checkout({items, cart, fmt, onClose, onConfirm, done}){
+  const subtotal=items.reduce((s,p)=>s+p.price*cart[p.id],0);
+  const total=subtotal+DELIVERY_FEE;
+  return (<div className="overlay" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}>
+    {done ? (<div style={{textAlign:"center"}}>
+        <div className="check">✓</div><h2>Order placed!</h2>
+        <p className="m-sub">Your groceries are on the way. You'll get a notification with delivery updates.</p>
+        <button className="btn" style={{width:"100%"}} onClick={onClose}>Done</button></div>)
+      : (<div><h2>Confirm your order</h2><p className="m-sub">{items.length} item(s) · delivered to your area</p>
+        {items.map(p=>(<div className="mline" key={p.id}><span>{p.name} × {cart[p.id]}</span><span>{fmt(p.price*cart[p.id])}</span></div>))}
+        <div className="mline"><span>Delivery</span><span>{fmt(DELIVERY_FEE)}</span></div>
+        <div className="mtot"><span>Total</span><span>{fmt(total)}</span></div>
+        <button className="btn" style={{width:"100%"}} onClick={onConfirm}>Place order</button></div>)}
+  </div></div>);
+}
+
+function App(){
+  const [screen,setScreen]=useState("landing");
+  const [cart,setCart]=useState({});
+  const [favs,setFavs]=useState([]);
+  const [toasts,setToasts]=useState([]);
+  const [currency,setCurrency]=useState("UGx");
+  const [dark,setDark]=useState(false);
+  const [notify,setNotify]=useState(true);
+  const [profile,setProfile]=useState({name:"",phone:"",area:"Central"});
+  const [showCheckout,setShowCheckout]=useState(false);
+  const [orderDone,setOrderDone]=useState(false);
+
+  useEffect(()=>{ document.documentElement.classList.toggle("dark",dark); },[dark]);
+
+  const toast=(msg)=>{ const id=Date.now()+Math.random(); setToasts(t=>[...t,{id,msg}]);
+    setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),2600); };
+  const add=(id)=>{ setCart(c=>({...c,[id]:(c[id]||0)+1})); toast(`${PRODUCTS.find(x=>x.id===id).name} added to cart`); };
+  const remove=(id)=>setCart(c=>{ const n={...c}; if(!n[id])return n; n[id]-=1; if(n[id]<=0)delete n[id]; return n; });
+  const toggleFav=(id)=>setFavs(f=>{ const on=f.includes(id); toast(on?`${PRODUCTS.find(x=>x.id===id).name} removed from saved`:`${PRODUCTS.find(x=>x.id===id).name} saved`); return on?f.filter(x=>x!==id):[...f,id]; });
+  const clearCart=()=>setCart({});
+  const go=(s)=>{ setScreen(s); window.scrollTo(0,0); };
+
+  const count=Object.values(cart).reduce((a,b)=>a+b,0);
+  const fmt=(amt)=> currency==="UGx" ? amt.toLocaleString()+" UGx" : "$"+(amt/3800).toFixed(2);
+  const items=PRODUCTS.filter(p=>cart[p.id]>0);
+  const confirmOrder=()=>{ setOrderDone(true); toast("Order placed — thank you!"); setCart({}); };
+  const closeCheckout=()=>{ setShowCheckout(false); setOrderDone(false); };
+
+  return (<div>
+    {screen!=="landing" && <Nav screen={screen} go={go} count={count}/>}
+    {screen==="landing" && (<div>
+      <div className="nav"><div className="wrap row">
+        <div className="brand">IONA</div>
+        <div style={{display:"flex",gap:12,alignItems:"center"}}>
+          <button className="btn ghost pill" style={{color:"#fff",borderColor:"#fff",padding:"9px 20px"}} onClick={()=>go("home")}>Login</button>
+          <button className="btn pill" style={{padding:"9px 20px"}} onClick={()=>go("home")}>Sign Up</button>
+        </div></div></div>
+      <Landing go={go}/>
+    </div>)}
+    {screen==="home" && <Home go={go} products={PRODUCTS}/>}
+    {screen==="cart" && <Cart products={PRODUCTS} cart={cart} add={add} remove={remove} favs={favs} toggleFav={toggleFav} fmt={fmt} checkout={()=>setShowCheckout(true)}/>}
+    {screen==="settings" && <Settings currency={currency} setCurrency={setCurrency} dark={dark} setDark={setDark} notify={notify} setNotify={setNotify} profile={profile} setProfile={setProfile} clearCart={clearCart} toast={toast}/>}
+    {screen!=="landing" && <Footer/>}
+    {showCheckout && <Checkout items={items} cart={cart} fmt={fmt} onClose={closeCheckout} onConfirm={confirmOrder} done={orderDone}/>}
+    <Snackbar toasts={toasts}/>
+  </div>);
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
