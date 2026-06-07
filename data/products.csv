@@ -1,0 +1,27 @@
+id,name,price,cat,tint,img,blurb
+1,Tomatoes,3000,Vegetables,red,contents/tomato.png,Vine-ripened tomatoes picked fresh for your kitchen.
+2,Cabbage,2000,Vegetables,green,contents/cabbage.png,Crisp Ugandan cabbage straight from Masaka.
+3,Onions,1500,Vegetables,red,contents/onions.png,Sweet and firm red onions.
+4,Garlic,1000,Pantry,sky,contents/garlic.png,Fragrant garlic bulbs.
+5,Avocado,700,Fruits,green,contents/avocado.png,Creamy ripe avocado at its peak.
+6,Pineapple,5200,Fruits,amber,contents/pineapple.png,Golden sweet pineapple.
+7,Mushrooms,11000,Vegetables,amber,contents/mushroom.png,Fresh button mushrooms.
+8,Strawberries,6780,Fruits,red,contents/strawberries.png,South African handpicked strawberries.
+9,Watermelon,6000,Fruits,red,contents/watermelon.png,Juicy summer watermelon.
+10,Grapes,8900,Fruits,sky,contents/grapes.png,Sweet seedless grapes.
+11,Okra,4450,Vegetables,green,contents/okra.png,Tender okra pods.
+12,Carrots,2500,Vegetables,amber,contents/carrot.png,Crunchy sweet carrots.
+13,Cucumber,1800,Vegetables,green,contents/cucumber.png,Cool crisp cucumber.
+14,Broccoli,4000,Vegetables,green,contents/broccoli.png,Fresh green broccoli.
+15,Bell Peppers,5000,Vegetables,red,contents/bell-peppers.png,Colourful crisp bell peppers.
+16,Cloves,7700,Pantry,amber,contents/cloves.png,Aromatic whole cloves.
+17,Oranges,3500,Fruits,amber,contents/orange.png,Sun-ripened juicy oranges.
+18,Bananas,4000,Fruits,amber,contents/banana.png,Naturally sweet bananas.
+19,Passion Fruit,4800,Fruits,amber,contents/passion-fruit.png,Aromatic tangy passion fruit.
+20,Blueberries,12000,Fruits,sky,contents/blueberries.png,Antioxidant-rich blueberries.
+21,Sweet Potato,3200,Vegetables,amber,contents/sweet-potato.png,Earthy sweet potatoes.
+22,Pomegranate,9000,Fruits,red,contents/pomegranate.png,Jewelled sweet-tart pomegranate.
+23,Pear & Plum,5500,Fruits,sky,contents/pear-plum.png,A fresh pear-and-plum pack.
+24,Eggs (tray),9000,Pantry,amber,contents/eggs.png,Farm-fresh tray of eggs.
+25,Spring Onions,2200,Vegetables,green,contents/spring-onions.png,Fresh spring onions.
+26,Mixed Greens,6000,Vegetables,green,contents/veg-mix.png,A mix of fresh leafy greens.
